@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fluxo Humano</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & Tokens ─────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --sage:    #4a7c59;
+      --sage-lt: #6aab7e;
+      --sage-xl: #d6ead9;
+      --sun:     #e8c547;
+      --sun-lt:  #f5dfa0;
+      --sun-dk:  #c49e1a;
+      --cream:   #f9f6ee;
+      --paper:   #ffffff;
+      --ink:     #1e2a1f;
+      --muted:   #5a6b5b;
+      --border:  #d3e0d4;
+
+      --r-sm: 10px;
+      --r-md: 18px;
+      --r-lg: 30px;
+      --r-xl: 48px;
+
+      --shadow-card: 0 4px 24px rgba(74,124,89,.10);
+      --shadow-hover: 0 12px 40px rgba(74,124,89,.18);
+
+      --font-head: 'DM Serif Display', Georgia, serif;
+      --font-body: 'DM Sans', system-ui, sans-serif;
+
+      --max: 1140px;
+      --gap: 2.5rem;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--cream);
+      color: var(--ink);
+      line-height: 1.7;
+      font-size: 1rem;
+    }
+
+    /* ── Utilities ──────────────────────────────────── */
+    .container { max-width: var(--max); margin: 0 auto; padding: 0 1.5rem; }
+    .section    { padding: 6rem 0; }
+    .section--alt { background: var(--paper); }
+    .section--dark { background: var(--ink); color: var(--cream); }
+
+    .label {
+      display: inline-block;
+      font-size: .75rem;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--sage);
+      background: var(--sage-xl);
+      padding: .35rem .9rem;
+      border-radius: 999px;
+      margin-bottom: 1.2rem;
+    }
+
+    .section--dark .label {
+      color: var(--sun-dk);
+      background: rgba(232,197,71,.15);
+    }
+
+    h1,h2,h3 { font-family: var(--font-head); line-height: 1.15; }
+    h1 { font-size: clamp(3rem, 7vw, 5.5rem); }
+    h2 { font-size: clamp(2rem, 4.5vw, 3rem); }
+    h3 { font-size: 1.4rem; }
+
+    p { color: var(--muted); }
+    .section--dark p { color: rgba(249,246,238,.7); }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .6rem;
+      background: var(--sage);
+      color: #fff;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 1rem 2rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background .25s, transform .2s, box-shadow .25s;
+      box-shadow: 0 4px 18px rgba(74,124,89,.3);
+    }
+    .cta-btn:hover { background: var(--sage-lt); transform: translateY(-2px); box-shadow: 0 8px 28px rgba(74,124,89,.35); }
+    .cta-btn--sun { background: var(--sun); color: var(--ink); box-shadow: 0 4px 18px rgba(232,197,71,.4); }
+    .cta-btn--sun:hover { background: #f0d04e; box-shadow: 0 8px 28px rgba(232,197,71,.45); }
+    .cta-btn--outline { background: transparent; border: 2px solid var(--border); color: var(--ink); box-shadow: none; }
+    .cta-btn--outline:hover { border-color: var(--sage); color: var(--sage); box-shadow: none; transform: translateY(-2px); }
+
+    /* ── Header / Nav ───────────────────────────────── */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(249,246,238,.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.1rem 1.5rem;
+      max-width: var(--max);
+      margin: 0 auto;
+    }
+
+    .nav-logo {
+      font-family: var(--font-head);
+      font-size: 1.5rem;
+      color: var(--sage);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .nav-logo span { color: var(--sun-dk); }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: .95rem;
+      font-weight: 500;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--sage); }
+
+    /* ── Hero ───────────────────────────────────────── */
+    #hero {
+      min-height: 92vh;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 5rem 1.5rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 70% 55% at 50% -10%, rgba(106,171,126,.22) 0%, transparent 70%),
+        radial-gradient(ellipse 45% 35% at 85% 80%, rgba(232,197,71,.15) 0%, transparent 60%);
+    }
+
+    /* Decorative rings */
+    .hero-bg::before, .hero-bg::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(74,124,89,.12);
+    }
+    .hero-bg::before { width: 720px; height: 720px; top: -200px; left: 50%; transform: translateX(-50%); }
+    .hero-bg::after  { width: 460px; height: 460px; bottom: -80px; right: -100px; }
+
+    .hero-inner { position: relative; z-index: 1; max-width: 820px; }
+
+    .hero-eyebrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      margin-bottom: 1.5rem;
+    }
+    .hero-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--sun);
+      animation: pulse 2.4s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { box-shadow: 0 0 0 0 rgba(232,197,71,.5); }
+      50%      { box-shadow: 0 0 0 8px rgba(232,197,71,0); }
+    }
+    .hero-eyebrow-text {
+      font-size: .8rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--sage);
+    }
+
+    #hero h1 {
+      margin-bottom: .6rem;
+      color: var(--ink);
+    }
+    #hero h1 em {
+      font-style: italic;
+      color: var(--sage);
+    }
+
+    .hero-subtitle {
+      font-family: var(--font-head);
+      font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+      font-style: italic;
+    }
+
+    .hero-desc {
+      max-width: 580px;
+      margin: 0 auto 2.5rem;
+      font-size: 1.05rem;
+      color: var(--muted);
+    }
+
+    .hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+    .hero-stats {
+      margin-top: 4rem;
+      display: flex;
+      gap: 3rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .stat strong {
+      display: block;
+      font-family: var(--font-head);
+      font-size: 2.2rem;
+      color: var(--sage);
+    }
+    .stat span { font-size: .85rem; color: var(--muted); }
+
+    /* ── Problem ────────────────────────────────────── */
+    #problema { background: var(--ink); color: var(--cream); }
+    #problema .container { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+
+    .problema-text h2 { color: var(--cream); margin-bottom: 1.2rem; }
+
+    .pain-list { list-style: none; margin-top: 2rem; display: flex; flex-direction: column; gap: 1rem; }
+    .pain-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      font-size: .95rem;
+      color: rgba(249,246,238,.75);
+    }
+    .pain-icon {
+      flex-shrink: 0;
+      width: 36px; height: 36px;
+      border-radius: var(--r-sm);
+      background: rgba(232,197,71,.15);
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      margin-top: 2px;
+    }
+
+    .problema-visual {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .prob-card {
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: var(--r-md);
+      padding: 1.4rem 1.6rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: background .25s, transform .2s;
+    }
+    .prob-card:hover { background: rgba(255,255,255,.09); transform: translateX(6px); }
+    .prob-card-icon { font-size: 1.6rem; }
+    .prob-card-text strong { display: block; color: var(--cream); font-size: .95rem; margin-bottom: .2rem; }
+    .prob-card-text span { font-size: .82rem; color: rgba(249,246,238,.5); }
+
+    /* ── Solution ───────────────────────────────────── */
+    #solucao { background: var(--cream); }
+    #solucao .container { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+
+    .totem-mockup {
+      display: flex;
+      justify-content: center;
+    }
+    .totem {
+      width: 300px;
+      background: var(--paper);
+      border-radius: 28px;
+      box-shadow: var(--shadow-hover), 0 0 0 1px var(--border);
+      overflow: hidden;
+    }
+    .totem-header {
+      background: var(--sage);
+      padding: 1.2rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+    }
+    .totem-avatar {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.25);
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+    }
+    .totem-header-text strong { display: block; color: #fff; font-size: .9rem; }
+    .totem-header-text span { font-size: .72rem; color: rgba(255,255,255,.7); }
+
+    .totem-body { padding: 1.2rem; }
+    .totem-bubble {
+      background: var(--sage-xl);
+      border-radius: 14px 14px 14px 4px;
+      padding: .8rem 1rem;
+      font-size: .85rem;
+      color: var(--ink);
+      margin-bottom: 1rem;
+    }
+    .totem-cats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .5rem;
+      margin-bottom: 1rem;
+    }
+    .totem-cat {
+      background: var(--cream);
+      border: 1.5px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: .65rem .5rem;
+      font-size: .78rem;
+      font-weight: 600;
+      text-align: center;
+      color: var(--sage);
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .totem-cat:hover, .totem-cat.active { background: var(--sage); color: #fff; border-color: var(--sage); }
+
+    .totem-input {
+      display: flex;
+      gap: .5rem;
+      background: var(--cream);
+      border: 1.5px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: .6rem .8rem;
+      margin-bottom: .8rem;
+    }
+    .totem-input input {
+      border: none;
+      background: transparent;
+      flex: 1;
+      font-size: .82rem;
+      font-family: var(--font-body);
+      color: var(--ink);
+      outline: none;
+    }
+    .totem-input button {
+      background: var(--sage);
+      border: none;
+      color: #fff;
+      border-radius: 6px;
+      width: 28px; height: 28px;
+      font-size: .9rem;
+      cursor: pointer;
+    }
+
+    .totem-response {
+      background: var(--sun-lt);
+      border-radius: 4px 14px 14px 14px;
+      padding: .8rem 1rem;
+      font-size: .8rem;
+      color: var(--ink);
+    }
+
+    .solucao-text h2 { margin-bottom: 1.2rem; }
+    .feat-list { list-style: none; margin-top: 1.8rem; display: flex; flex-direction: column; gap: .9rem; }
+    .feat-list li {
+      display: flex;
+      align-items: center;
+      gap: .85rem;
+      font-size: .95rem;
+      color: var(--muted);
+    }
+    .feat-check {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      background: var(--sage-xl);
+      display: grid;
+      place-items: center;
+      color: var(--sage);
+      font-size: .75rem;
+      flex-shrink: 0;
+    }
+
+    /* ── How It Works ───────────────────────────────── */
+    #como-funciona { background: var(--paper); text-align: center; }
+    #como-funciona .section-head { max-width: 640px; margin: 0 auto 4rem; }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+      position: relative;
+    }
+    .steps::before {
+      content: '';
+      position: absolute;
+      top: 42px;
+      left: calc(12.5% + 24px);
+      right: calc(12.5% + 24px);
+      height: 2px;
+      background: linear-gradient(90deg, var(--sage-xl), var(--sun-lt), var(--sage-xl));
+      z-index: 0;
+    }
+
+    .step { position: relative; z-index: 1; }
+    .step-num {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      background: var(--paper);
+      border: 2px solid var(--sage-xl);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-head);
+      font-size: 1.3rem;
+      color: var(--sage);
+      margin: 0 auto 1.2rem;
+      transition: all .25s;
+    }
+    .step:hover .step-num {
+      background: var(--sage);
+      color: #fff;
+      border-color: var(--sage);
+      transform: scale(1.1);
+    }
+    .step h3 { font-size: 1rem; margin-bottom: .5rem; }
+    .step p { font-size: .87rem; }
+
+    .forward-opts {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 3.5rem;
+    }
+    .fwd-pill {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      background: var(--cream);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: .65rem 1.3rem;
+      font-size: .9rem;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: default;
+      transition: all .2s;
+    }
+    .fwd-pill:hover { border-color: var(--sage); color: var(--sage); background: var(--sage-xl); }
+    .fwd-pill-icon { font-size: 1.1rem; }
+
+    /* ── MVP ────────────────────────────────────────── */
+    #mvp { background: var(--cream); }
+    #mvp .container { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+
+    .mvp-text h2 { margin-bottom: 1rem; }
+
+    .mvp-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .mvp-card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 1.4rem;
+      transition: box-shadow .25s, transform .2s;
+    }
+    .mvp-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-4px); }
+    .mvp-card-icon { font-size: 1.8rem; margin-bottom: .8rem; }
+    .mvp-card h3 { font-size: .95rem; margin-bottom: .4rem; }
+    .mvp-card p { font-size: .82rem; }
+
+    /* ── Benefits ───────────────────────────────────── */
+    #beneficios { background: var(--paper); }
+    #beneficios .section-head { text-align: center; max-width: 640px; margin: 0 auto 4rem; }
+
+    .benefits-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+    }
+
+    .benefit-col {
+      background: var(--cream);
+      border-radius: var(--r-lg);
+      padding: 2.5rem;
+      border: 1px solid var(--border);
+    }
+    .benefit-col--company { background: var(--ink); border-color: transparent; }
+
+    .benefit-col-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .benefit-col-icon {
+      width: 52px; height: 52px;
+      border-radius: var(--r-sm);
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+      background: var(--sage-xl);
+    }
+    .benefit-col--company .benefit-col-icon { background: rgba(232,197,71,.15); }
+
+    .benefit-col-header h3 { font-size: 1.2rem; }
+    .benefit-col--company h3 { color: var(--cream); }
+
+    .benefit-items { list-style: none; display: flex; flex-direction: column; gap: 1rem; }
+    .benefit-items li {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      font-size: .92rem;
+      color: var(--muted);
+    }
+    .benefit-col--company .benefit-items li { color: rgba(249,246,238,.75); }
+
+    .benefit-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--sage-lt);
+      flex-shrink: 0;
+    }
+    .benefit-col--company .benefit-dot { background: var(--sun); }
+
+    /* ── Final CTA ──────────────────────────────────── */
+    #final {
+      background: linear-gradient(140deg, #1e2a1f 0%, #2d4a2e 100%);
+      color: var(--cream);
+      text-align: center;
+      padding: 8rem 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    #final::before {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(232,197,71,.12) 0%, transparent 70%);
+      top: -200px; left: 50%; transform: translateX(-50%);
+    }
+
+    .final-quote {
+      max-width: 780px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+    .quote-mark {
+      font-family: var(--font-head);
+      font-size: 8rem;
+      line-height: .5;
+      color: rgba(232,197,71,.3);
+      display: block;
+      margin-bottom: 1rem;
+    }
+    .final-quote p {
+      font-family: var(--font-head);
+      font-size: clamp(1.3rem, 3.5vw, 2.2rem);
+      color: var(--cream);
+      line-height: 1.4;
+      margin-bottom: 3rem;
+      font-style: italic;
+    }
+
+    /* ── Footer ─────────────────────────────────────── */
+    footer {
+      background: var(--ink);
+      border-top: 1px solid rgba(255,255,255,.07);
+      padding: 2rem 1.5rem;
+      text-align: center;
+    }
+    footer p { font-size: .82rem; color: rgba(249,246,238,.35); }
+
+    /* ── Responsive ─────────────────────────────────── */
+    @media (max-width: 900px) {
+      #problema .container,
+      #solucao .container,
+      #mvp .container,
+      .benefits-cols { grid-template-columns: 1fr; gap: 3rem; }
+
+      .problema-visual { order: -1; }
+      .totem-mockup { order: -1; }
+
+      .steps {
+        grid-template-columns: 1fr 1fr;
+        gap: 2.5rem;
+      }
+      .steps::before { display: none; }
+
+      .mvp-cards { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .steps { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .hero-stats { gap: 1.5rem; }
+      .totem { width: 100%; max-width: 300px; }
+    }
+
+    /* ── Scroll animations ──────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity .65s ease, transform .65s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══ HEADER ════════════════════════════════════════ -->
+<header>
+  <nav>
+    <a class="nav-logo" href="#">
+      Fluxo <span>Humano</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#problema">Problema</a></li>
+      <li><a href="#solucao">Solução</a></li>
+      <li><a href="#como-funciona">Como Funciona</a></li>
+      <li><a href="#beneficios">Benefícios</a></li>
+    </ul>
+    <a href="#final" class="cta-btn" style="padding:.7rem 1.4rem;font-size:.9rem;">Saiba mais</a>
+  </nav>
+</header>
+
+<!-- ═══ HERO ══════════════════════════════════════════ -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-inner">
+    <div class="hero-eyebrow">
+      <span class="hero-dot"></span>
+      <span class="hero-eyebrow-text">Inovação centrada nas pessoas</span>
+    </div>
+
+    <h1>Fluxo <em>Humano</em></h1>
+    <p class="hero-subtitle">"A empresa que se adapta às pessoas"</p>
+    <p class="hero-desc">
+      Um sistema que simplifica a comunicação, amplia a acessibilidade e apoia todos
+      os colaboradores — do chão de fábrica à liderança.
+    </p>
+    <div class="hero-actions">
+      <a href="#solucao" class="cta-btn">Conheça a solução ↓</a>
+      <a href="#como-funciona" class="cta-btn cta-btn--outline">Como funciona</a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat reveal">
+        <strong>4×</strong>
+        <span>mais rápido no atendimento</span>
+      </div>
+      <div class="stat reveal">
+        <strong>100%</strong>
+        <span>acessível e inclusivo</span>
+      </div>
+      <div class="stat reveal">
+        <strong>0</strong>
+        <span>burocracia desnecessária</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PROBLEMA ══════════════════════════════════════ -->
+<section id="problema" class="section section--dark">
+  <div class="container">
+    <div class="problema-text reveal">
+      <span class="label">O Desafio</span>
+      <h2>Empresas complexas,<br/>colaboradores esquecidos</h2>
+      <p>
+        A maioria das organizações opera com processos confusos, canais de comunicação
+        fragmentados e barreiras que tornam as respostas lentas e frustrantes.
+        O resultado? Pessoas que não conseguem resolver nem o mais simples dos problemas.
+      </p>
+      <ul class="pain-list">
+        <li>
+          <span class="pain-icon">🌀</span>
+          <span><strong style="color:#f9f6ee">Processos confusos</strong><br/>Sem clareza sobre a quem recorrer ou qual canal usar.</span>
+        </li>
+        <li>
+          <span class="pain-icon">🕐</span>
+          <span><strong style="color:#f9f6ee">Respostas lentas</strong><br/>Demandas simples aguardam dias ou semanas para ser resolvidas.</span>
+        </li>
+        <li>
+          <span class="pain-icon">🚧</span>
+          <span><strong style="color:#f9f6ee">Barreiras de acesso</strong><br/>Colaboradores sem acesso a e-mail ou computador ficam sem voz.</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="problema-visual reveal">
+      <div class="prob-card">
+        <span class="prob-card-icon">📋</span>
+        <div class="prob-card-text">
+          <strong>Falta de clareza</strong>
+          <span>Ninguém sabe exatamente para onde ir com seu problema</span>
+        </div>
+      </div>
+      <div class="prob-card">
+        <span class="prob-card-icon">📦</span>
+        <div class="prob-card-text">
+          <strong>Informação siloada</strong>
+          <span>Cada área guarda suas informações de forma isolada</span>
+        </div>
+      </div>
+      <div class="prob-card">
+        <span class="prob-card-icon">😔</span>
+        <div class="prob-card-text">
+          <strong>Desmotivação</strong>
+          <span>Colaboradores que não são ouvidos perdem o engajamento</span>
+        </div>
+      </div>
+      <div class="prob-card">
+        <span class="prob-card-icon">🔁</span>
+        <div class="prob-card-text">
+          <strong>Retrabalho constante</strong>
+          <span>Erros de comunicação geram ciclos interináveis de correção</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SOLUÇÃO ════════════════════════════════════════ -->
+<section id="solucao" class="section">
+  <div class="container">
+    <div class="totem-mockup reveal">
+      <div class="totem">
+        <div class="totem-header">
+          <div class="totem-avatar">🤖</div>
+          <div class="totem-header-text">
+            <strong>Fluxo Humano</strong>
+            <span>● Online — pronto para ajudar</span>
+          </div>
+        </div>
+        <div class="totem-body">
+          <div class="totem-bubble">
+            Olá! Como posso te ajudar hoje? Escolha uma categoria ou digite sua mensagem.
+          </div>
+          <div class="totem-cats">
+            <div class="totem-cat active">👔 RH</div>
+            <div class="totem-cat">🧠 Psicólogo</div>
+            <div class="totem-cat">🔧 Suporte</div>
+            <div class="totem-cat">📢 Outros</div>
+          </div>
+          <div class="totem-input">
+            <input type="text" placeholder="Digite sua mensagem..." readonly />
+            <button>➤</button>
+          </div>
+          <div class="totem-response">
+            ✅ Sua solicitação foi encaminhada ao RH. Tempo estimado: <strong>2h</strong>.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="solucao-text reveal">
+      <span class="label">A Solução</span>
+      <h2>O totem que fala a língua de todos</h2>
+      <p>
+        Um terminal interativo simples, acessível e humano. Qualquer colaborador
+        — independentemente de cargo ou letramento digital — consegue se comunicar,
+        pedir ajuda e receber uma resposta rápida e direta.
+      </p>
+      <ul class="feat-list">
+        <li><span class="feat-check">✓</span> Botões grandes e interface intuitiva</li>
+        <li><span class="feat-check">✓</span> Categorias pré-definidas para agilidade</li>
+        <li><span class="feat-check">✓</span> Campo de texto livre para demandas específicas</li>
+        <li><span class="feat-check">✓</span> Respostas automáticas em tempo real</li>
+        <li><span class="feat-check">✓</span> Encaminhamento inteligente para o setor certo</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ COMO FUNCIONA ═════════════════════════════════ -->
+<section id="como-funciona" class="section section--alt">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="label">Passo a Passo</span>
+      <h2>Como funciona na prática</h2>
+      <p>Em apenas quatro etapas, o colaborador resolve seu problema sem burocracia.</p>
+    </div>
+
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-num">1</div>
+        <h3>Interação</h3>
+        <p>O colaborador se aproxima do totem e toca na tela. Interface limpa e acolhedora.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">2</div>
+        <h3>Compreensão</h3>
+        <p>O sistema entende a demanda via categoria selecionada ou mensagem digitada.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">3</div>
+        <h3>Resposta</h3>
+        <p>Uma resposta imediata é exibida com prazo, orientação ou confirmação.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">4</div>
+        <h3>Encaminhamento</h3>
+        <p>A solicitação vai ao profissional certo — RH, gestor ou psicólogo.</p>
+      </div>
+    </div>
+
+    <div class="forward-opts reveal">
+      <div class="fwd-pill"><span class="fwd-pill-icon">👔</span> Enviar ao RH</div>
+      <div class="fwd-pill"><span class="fwd-pill-icon">🏢</span> Enviar ao Gestor</div>
+      <div class="fwd-pill"><span class="fwd-pill-icon">🧠</span> Enviar ao Psicólogo</div>
+      <div class="fwd-pill"><span class="fwd-pill-icon">🔧</span> Suporte Técnico</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ MVP ════════════════════════════════════════════ -->
+<section id="mvp" class="section">
+  <div class="container">
+    <div class="mvp-text reveal">
+      <span class="label">MVP — Produto Mínimo Viável</span>
+      <h2>Simples de usar.<br/>Poderoso no resultado.</h2>
+      <p>
+        O MVP do Fluxo Humano foi desenhado para funcionar no primeiro dia, sem
+        treinamentos longos e sem infraestrutura complexa. O foco é entregar
+        valor real desde o início.
+      </p>
+      <a href="#final" class="cta-btn" style="margin-top:2rem;">Quero implementar →</a>
+    </div>
+
+    <div class="mvp-cards reveal">
+      <div class="mvp-card">
+        <div class="mvp-card-icon">🖥️</div>
+        <h3>Interface simples</h3>
+        <p>Design limpo com botões grandes. Acessível a todos os perfis.</p>
+      </div>
+      <div class="mvp-card">
+        <div class="mvp-card-icon">📂</div>
+        <h3>Categorias pré-definidas</h3>
+        <p>Opções rápidas para os temas mais comuns do dia a dia corporativo.</p>
+      </div>
+      <div class="mvp-card">
+        <div class="mvp-card-icon">⌨️</div>
+        <h3>Entrada de texto</h3>
+        <p>Campo livre para quem precisa detalhar um pedido específico.</p>
+      </div>
+      <div class="mvp-card">
+        <div class="mvp-card-icon">⚡</div>
+        <h3>Respostas automáticas</h3>
+        <p>Retorno imediato com orientação, prazo ou confirmação de envio.</p>
+      </div>
+      <div class="mvp-card" style="grid-column:1/-1;">
+        <div class="mvp-card-icon">🎯</div>
+        <h3>Encaminhamento inteligente</h3>
+        <p>O sistema identifica o destino certo — RH, gestor ou psicólogo — e aciona automaticamente sem que o colaborador precise saber a quem recorrer.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ BENEFÍCIOS ════════════════════════════════════ -->
+<section id="beneficios" class="section section--alt">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="label">Benefícios</span>
+      <h2>Ganha quem trabalha.<br/>Ganha quem lidera.</h2>
+      <p>O Fluxo Humano cria valor em todos os níveis da organização.</p>
+    </div>
+
+    <div class="benefits-cols">
+      <div class="benefit-col reveal">
+        <div class="benefit-col-header">
+          <div class="benefit-col-icon">👤</div>
+          <h3>Para os Colaboradores</h3>
+        </div>
+        <ul class="benefit-items">
+          <li><span class="benefit-dot"></span>Autonomia para resolver problemas sem depender de terceiros</li>
+          <li><span class="benefit-dot"></span>Acessibilidade real para quem não usa computador no dia a dia</li>
+          <li><span class="benefit-dot"></span>Simplicidade: sem formulários complicados ou filas de espera</li>
+          <li><span class="benefit-dot"></span>Sentimento de ser ouvido e valorizado pela empresa</li>
+          <li><span class="benefit-dot"></span>Respostas rápidas que respeitam o tempo de cada um</li>
+        </ul>
+      </div>
+
+      <div class="benefit-col benefit-col--company reveal">
+        <div class="benefit-col-header">
+          <div class="benefit-col-icon">🏢</div>
+          <h3 style="color:#f9f6ee">Para a Empresa</h3>
+        </div>
+        <ul class="benefit-items">
+          <li><span class="benefit-dot"></span>Eficiência operacional com menos intermediários e atrasos</li>
+          <li><span class="benefit-dot"></span>Redução de retrabalho causado por falhas de comunicação</li>
+          <li><span class="benefit-dot"></span>Dados valiosos sobre as principais demandas dos times</li>
+          <li><span class="benefit-dot"></span>Ambiente de trabalho mais saudável e engajado</li>
+          <li><span class="benefit-dot"></span>Imagem de empresa inclusiva e moderna</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FINAL CTA ══════════════════════════════════════ -->
+<section id="final">
+  <div class="final-quote reveal">
+    <span class="quote-mark">"</span>
+    <p>
+      Quando uma empresa funciona para todos, ela se torna mais humana,
+      eficiente e preparada para o futuro.
+    </p>
+    <div class="hero-actions" style="justify-content:center;">
+      <a href="mailto:contato@fluxohumano.com.br" class="cta-btn cta-btn--sun">Fale com a gente ✉</a>
+      <a href="#hero" class="cta-btn" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);">Voltar ao início ↑</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ════════════════════════════════════════ -->
+<footer>
+  <p>© 2025 Fluxo Humano · Inovação centrada nas pessoas · Todos os direitos reservados.</p>
+</footer>
+
+<!-- ═══ JS — scroll reveal + totem interaction ════════ -->
+<script>
+  /* Scroll reveal */
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  /* Totem category interaction */
+  document.querySelectorAll('.totem-cat').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.totem-cat').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  /* Stagger hero stats */
+  document.querySelectorAll('.hero-stats .stat').forEach((el, i) => {
+    el.style.transitionDelay = (i * 0.12) + 's';
+  });
+</script>
+</body>
+</html>
